@@ -1,0 +1,3 @@
+# Settings for the RobotCode extension in VS Code
+paths = ["robot/tests"]
+output-dir = "results"

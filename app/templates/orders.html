@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Investment demo</title>
+  <style>
+    body { font-family: sans-serif; max-width: 420px; margin: 40px auto; }
+    label { display: block; margin: 12px 0; }
+    #message { min-height: 1.5em; font-weight: bold; }
+    #message.success { color: green; }
+    #message.error { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h1>Place an order</h1>
+  <p>Cash: <span id="cash"></span> EUR</p>
+
+  <form id="order-form">
+    <label>Fund
+      <select id="fund">
+        <option value="GLOBAL">GLOBAL (25.50)</option>
+        <option value="GREEN">GREEN (4.20)</option>
+      </select>
+    </label>
+    <label>Quantity <input id="quantity" type="text"></label>
+    <button id="buy" type="submit" value="BUY">Buy</button>
+    <button id="sell" type="submit" value="SELL">Sell</button>
+  </form>
+  <p id="message" role="status"></p>
+
+  <h2>Portfolio</h2>
+  <table id="positions"><tbody></tbody></table>
+
+  <script>
+    // The page is opened as /?customer=1
+    const customerId = Number(new URLSearchParams(location.search).get("customer"));
+    const byId = (id) => document.getElementById(id);
+
+    function showMessage(text, type) {
+      byId("message").textContent = text;
+      byId("message").className = type;
+    }
+
+    async function loadPortfolio() {
+      const response = await fetch(`/customers/${customerId}/portfolio`);
+      const body = await response.json();
+      if (!response.ok) return showMessage(body.error, "error");
+
+      byId("cash").textContent = body.cash;
+      const rows = byId("positions").tBodies[0];
+      rows.replaceChildren();
+      for (const [fund, quantity] of Object.entries(body.positions)) {
+        const row = rows.insertRow();
+        row.id = `position-${fund}`;
+        row.insertCell().textContent = fund;
+        row.insertCell().textContent = quantity;
+      }
+    }
+
+    byId("order-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      showMessage("", "");
+      const response = await fetch("/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer_id: customerId,
+          fund: byId("fund").value,
+          side: event.submitter.value,
+          quantity: Number(byId("quantity").value),
+        }),
+      });
+      const body = await response.json();
+      if (!response.ok) return showMessage(body.error, "error");
+      await loadPortfolio();
+      showMessage(`Order accepted: ${body.amount} EUR`, "success");
+    });
+
+    loadPortfolio();
+  </script>
+</body>
+</html>
