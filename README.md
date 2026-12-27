@@ -12,8 +12,8 @@ A tiny investment API and a simple order page. A customer buys and sells funds, 
 check the cash balance and the position.
 
 - **pytest**: unit tests for the business rules and API tests
-- **Robot Framework**: API tests, data-driven tests, UI tests with SeleniumLibrary and SQL checks
-  with DatabaseLibrary
+- **Robot Framework**: API tests, data-driven tests, UI tests and SQL checks with DatabaseLibrary
+- **Two UI libraries**: SeleniumLibrary and Browser Library (Playwright), to compare them on the same page
 - **GitHub Actions**: runs all tests after every push and keeps the Robot Framework report
 
 ## The bug I like most here
@@ -47,11 +47,13 @@ robotframework-warm-up/
 ├── robot/                             Robot Framework
 │   ├── tests/orders.robot             Main order flows
 │   ├── tests/order_rules.robot        Data-driven tests with Test Template
-│   ├── tests/ui_orders.robot          UI tests in a real browser
+│   ├── tests/ui_orders.robot          UI tests with SeleniumLibrary
+│   ├── tests/ui_playwright.robot      UI tests with Browser Library (Playwright)
 │   ├── tests/database_checks.robot    SQL test data and reconciliation
 │   ├── resources/database.resource    SQL keywords
 │   ├── resources/portfolio.resource   Shared API keywords
-│   ├── resources/ui.resource          UI keywords and locators, like a Page Object
+│   ├── resources/ui.resource          Selenium keywords and locators, like a Page Object
+│   ├── resources/playwright.resource  Playwright keywords
 │   └── libraries/PortfolioLibrary.py  A keyword written in Python
 ├── .github/workflows/tests.yml        CI pipeline
 ├── pytest.ini                         pytest settings and markers
@@ -61,7 +63,7 @@ robotframework-warm-up/
 
 ## Setup
 
-You need Python 3.10 or newer, and Chrome for the UI tests.
+You need Python 3.11 or newer, and Chrome for the UI tests.
 
 ```bash
 git clone https://github.com/feceugur/robotframework-warm-up.git
@@ -93,14 +95,16 @@ pytest -m risk                          # orders at the same moment
 robot -d results robot/tests            # all Robot Framework tests
 robot -d results -i smoke robot/tests   # only smoke tests
 robot -d results -i database robot/tests   # only SQL checks
-robot -d results -i ui robot/tests      # only UI tests
-robot -d results -i ui -v BROWSER:headlesschrome robot/tests   # UI tests without a window
+robot -d results -i ui robot/tests      # only Selenium UI tests
+robot -d results -i playwright robot/tests   # only Playwright UI tests
+robot -d results -i ui -v BROWSER:headlesschrome robot/tests   # Selenium without a window
+robot -d results -i playwright -v HEADLESS:True robot/tests   # Playwright without a window
 ```
 
 After a Robot Framework run, open `results/log.html` to see every step.
 
-In VS Code with the RobotCode extension, choose **UI tests: step by step** in Run and Debug
-to go through the UI tests one keyword at a time.
+In VS Code with the RobotCode extension, choose **UI tests: step by step** (Selenium) or
+**Playwright tests: debug** in Run and Debug to go through the UI tests one keyword at a time.
 
 ## Business rules
 

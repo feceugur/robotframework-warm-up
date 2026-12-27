@@ -30,7 +30,7 @@ jobs:
 
       - name: Robot Framework tests
         if: ${{ !cancelled() }}
-        run: robot -d results -v BROWSER:headlesschrome robot/tests
+        run: robot -d results -v BROWSER:headlesschrome -v HEADLESS:True robot/tests
 
       - name: Keep the Robot Framework report
         if: ${{ !cancelled() }}
