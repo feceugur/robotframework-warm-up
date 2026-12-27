@@ -43,6 +43,7 @@ def create_order():
         return jsonify(error="quantity must be a whole number"), 400
 
     with db.connect() as con:
+        db.lock(con)  # one order at a time, so two orders cannot use the same cash
         customer_id, fund = body.get("customer_id"), body["fund"]
         cash = db.get_cash(con, customer_id)
         if cash is None:

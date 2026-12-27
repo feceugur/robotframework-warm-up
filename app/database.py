@@ -10,6 +10,11 @@ def connect():
     return sqlite3.connect(DB_FILE)
 
 
+def lock(con):
+    """Other writers wait until this transaction ends."""
+    con.execute("BEGIN IMMEDIATE")
+
+
 def reset():
     with connect() as con:
         con.executescript("""
