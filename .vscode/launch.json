@@ -13,6 +13,14 @@
             "target": "${workspaceFolder}/robot/tests/ui_orders.robot",
             "stopOnEntry": true
         },
+        {
+            // Always runs the Playwright tests, no matter which file is open. Stops at your breakpoints
+            "name": "Playwright tests: debug",
+            "type": "robotcode",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "target": "${workspaceFolder}/robot/tests/ui_playwright.robot"
+        },
         {"name":"Python Debugger: Current File","type":"debugpy","request":"launch","program":"${file}","console":"integratedTerminal"},
         {
             "name": "RobotCode: Run Current",

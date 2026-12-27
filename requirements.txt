@@ -5,3 +5,4 @@ robotframework>=7.0
 robotframework-requests>=0.9.7
 robotframework-seleniumlibrary>=6.6
 robotframework-databaselibrary>=2.0
+robotframework-browser[bb]>=21.0
